@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>PINK BULL | 3D Drink Experience</title>
+  <meta name="description" content="PINK BULL — تجربة تفاعلية ثلاثية الأبعاد لصنع خلطة المشروب" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#070A12; --panel:#0f1721; --muted:rgba(199,210,224,.58);
+      --pink:#ff3e9a; --blue:#2f80ff; --glass:#e9f6ff;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Inter,Arial,sans-serif; color:var(--muted); background:
+      radial-gradient(circle at 10% 10%,rgba(47,128,255,.12),transparent 32%),
+      radial-gradient(circle at 90% 10%,rgba(255,62,154,.12),transparent 32%),
+      var(--bg); -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+    }
+    header{
+      position:sticky; top:0; z-index:80; background:linear-gradient(180deg,rgba(7,10,18,.7),rgba(7,10,18,.4));
+      border-bottom:1px solid rgba(255,255,255,.04); backdrop-filter:blur(8px);
+    }
+    .nav{ width:min(1200px,calc(100% - 32px)); margin:auto; height:68px; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0 8px; }
+    .logo{ display:flex; gap:10px; align-items:center; color:#fff; font-weight:700; font-size:18px; }
+    .logo-box{ width:42px; height:42px; border-radius:10px; display:grid; place-items:center; color:#070A12; font-weight:900; background:linear-gradient(135deg,var(--pink),var(--blue)); font-family:Rajdhani; }
+    nav.links{ display:flex; gap:18px; align-items:center; color:rgba(255,255,255,.7); }
+    nav.links a{ color:inherit; text-decoration:none; font-weight:600; }
+    .cart{ border-radius:30px; padding:8px 14px; background:rgba(255,255,255,.04); color:#fff; border:1px solid rgba(255,255,255,.06); display:flex; gap:8px; align-items:center; }
+    .cart-number{ min-width:22px; height:22px; display:inline-grid; place-items:center; border-radius:50%; background:var(--pink); color:#070A12; font-weight:800; font-size:12px; padding:0 6px; }
+
+    main{ width:min(1200px,calc(100% - 32px)); margin:22px auto; padding-bottom:80px; }
+
+    /* Loading cinematic */
+    #splash{
+      position:fixed; inset:0; display:grid; place-items:center; z-index:200; background:linear-gradient(180deg,#061023,rgba(7,10,18,0.4));
+      transition:opacity .8s ease, transform .8s ease; will-change:opacity, transform;
+    }
+    .splash-inner{ text-align:center; color:#fff; transform:translateY(0); }
+    .splash-logo{ width:160px; height:160px; margin:auto; border-radius:20px; display:grid; place-items:center;
+      background:linear-gradient(135deg,var(--pink),var(--blue)); box-shadow:0 30px 80px rgba(0,0,0,.6); font-weight:900; font-size:34px; font-family:Rajdhani; color:#070A12;}
+    .splash-sub{ margin-top:14px; color:rgba(255,255,255,.85); font-weight:600; letter-spacing:.08em; font-family:Rajdhani; }
+
+    /* hero */
+    .hero{ display:grid; gap:28px; grid-template-columns:1fr; align-items:center; margin-bottom:24px; }
+    @media(min-width:1000px){ .hero{ grid-template-columns:.9fr 1.1fr; } }
+    .hero-left{ padding:14px 6px; }
+    .badge{ display:inline-flex; padding:7px 14px; border-radius:999px; color:var(--pink); border:1px solid rgba(255,62,154,.28); background:rgba(255,62,154,.06); font-family:Rajdhani; font-weight:700; font-size:12px; }
+    h1{ color:#fff; font-family:Rajdhani; font-weight:800; font-size:clamp(32px,5vw,54px); margin:18px 0; line-height:1; }
+    h1 .gradient{ background:linear-gradient(90deg,var(--pink),var(--pink)); -webkit-background-clip:text; color:transparent; background-clip:text; }
+    .hero-sub{ color:var(--muted); max-width:540px; line-height:1.8; }
+    .actions{ display:flex; gap:12px; margin-top:18px; flex-wrap:wrap; }
+    .btn{ border-radius:40px; padding:12px 18px; font-weight:700; background:transparent; border:1px solid rgba(255,255,255,.1); color:#fff; cursor:pointer; }
+    .btn.primary{ background:var(--pink); color:#070A12; border:0; box-shadow:0 10px 40px rgba(255,62,154,.12); }
+    .btn.ghost{ background:transparent; }
+
+    /* scene card */
+    .scene-card{ position:relative; border-radius:22px; overflow:hidden; min-height:560px; border:1px solid rgba(255,255,255,.06); background:linear-gradient(180deg,#081026,#061224); box-shadow: inset 0 40px 120px rgba(0,0,0,.5); }
+    #sceneCanvas{ width:100%; height:100%; display:block; }
+    .scene-ui{ position:absolute; inset:12px; pointer-events:none; display:flex; flex-direction:column; justify-content:space-between; }
+    .scene-top{ display:flex; justify-content:space-between; align-items:center; gap:10px; pointer-events:none; }
+    .pill{ background:rgba(255,255,255,.03); color:#fff; padding:8px 12px; border-radius:999px; font-weight:700; font-family:Rajdhani; font-size:12px; backdrop-filter:blur(6px); border:1px solid rgba(255,255,255,.04) }
+    .scene-bottom{ display:flex; justify-content:space-between; align-items:center; gap:10px; pointer-events:auto; }
+    .status{ background:linear-gradient(90deg,rgba(255,255,255,.03),rgba(255,255,255,.02)); color:#fff; padding:8px 12px; border-radius:12px; border:1px solid rgba(255,255,255,.04); font-weight:600; }
+    .replay{ background:rgba(255,62,154,.06); color:var(--pink); border:1px solid rgba(255,62,154,.18); padding:8px 12px; border-radius:999px; font-weight:800; cursor:pointer; }
+
+    /* builder panel */
+    .builder{ margin-top:18px; display:grid; gap:18px; grid-template-columns:1fr; }
+    @media(min-width:980px){ .builder{ grid-template-columns:.58fr .42fr; } }
+    .panel{ background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01)); border-radius:18px; padding:22px; border:1px solid rgba(255,255,255,.04); }
+    .panel h2{ color:#fff; margin:0 0 6px; font-family:Rajdhani; }
+    .panel-sub{ color:var(--muted); margin-bottom:12px; font-size:13px; }
+
+    .option-row{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+    .option{ background:rgba(255,255,255,.02); border-radius:14px; padding:8px 12px; border:1px solid rgba(255,255,255,.04); color:var(--muted); cursor:pointer; font-weight:700; }
+    .option.active{ background:linear-gradient(90deg, rgba(255,62,154,.12), rgba(47,128,255,.06)); color:#fff; border-color:rgba(255,255,255,.12); box-shadow:0 8px 30px rgba(0,0,0,.45); }
+
+    .range{ width:100%; }
+    .order{ display:flex; justify-content:space-between; align-items:center; margin-top:18px; border-top:1px solid rgba(255,255,255,.03); padding-top:14px; gap:8px; flex-wrap:wrap; }
+    .order-name{ font-family:Rajdhani; font-weight:800; color:#fff; }
+    .order-desc{ color:var(--muted); font-size:13px; }
+    .price{ font-family:Rajdhani; font-weight:800; color:#fff; font-size:20px; }
+
+    /* products list */
+    .products{ margin-top:18px; }
+    .grid{ display:grid; gap:12px; grid-template-columns:repeat(1,1fr); }
+    @media(min-width:720px){ .grid{ grid-template-columns:repeat(3,1fr); } }
+    @media(min-width:1000px){ .grid{ grid-template-columns:repeat(4,1fr); } }
+    .product{ background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01)); border-radius:16px; padding:16px; text-align:center; border:1px solid rgba(255,255,255,.03); cursor:pointer; transition:transform .28s ease, box-shadow .28s ease; }
+    .product:hover{ transform:translateY(-8px); box-shadow:0 30px 80px rgba(0,0,0,.5); }
+    .product-can{ width:86px; height:164px; margin:auto; border-radius:18px; background:linear-gradient(100deg,#071332,#2f80ff 48%,#0a1736); box-shadow: 0 18px 45px rgba(0,0,0,.45); margin-bottom:12px; display:grid; place-items:center; color:#fff; font-family:Rajdhani; font-weight:800; }
+    .product h3{ color:#fff; margin:6px 0 4px; font-family:Rajdhani; }
+    .product p{ color:var(--muted); font-size:13px; margin:0 0 8px; }
+
+    /* footer */
+    footer{ margin-top:28px; text-align:center; color:var(--muted); padding:28px 8px; border-top:1px solid rgba(255,255,255,.03); }
+
+    /* small UI pieces */
+    .controls-row{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .toggle{ cursor:pointer; padding:8px 12px; border-radius:999px; border:1px solid rgba(255,255,255,.04); background:rgba(255,255,255,.02); color:var(--muted); font-weight:700; }
+    .small{ font-size:13px; }
+
+    /* cart drawer */
+    .cart-drawer{ position:fixed; top:0; right:0; bottom:0; width:360px; background:linear-gradient(180deg,#07101a,#04101a); box-shadow:-40px 0 120px rgba(0,0,0,.6); z-index:220; transform:translateX(110%); transition:transform .45s cubic-bezier(.2,.9,.2,1); display:flex; flex-direction:column; padding:18px; gap:12px; direction:rtl; }
+    .cart-drawer.open{ transform:translateX(0%); }
+    .cart-item{ display:flex; gap:10px; align-items:center; padding:10px; border-radius:12px; background:rgba(255,255,255,.02); border:1px solid rgba(255,255,255,.03); }
+    .qty{ display:flex; gap:8px; align-items:center; }
+
+    /* accessibility focus */
+    :focus{ outline:3px solid rgba(47,128,255,.15); outline-offset:3px; }
+
+    /* mobile */
+    @media(max-width:600px){
+      .nav{ height:60px; }
+      .scene-card{ min-height:420px; }
+      .panel{ padding:14px; }
+      .cart-drawer{ width:100%; }
+    }
+  </style>
+</head>
+<body>
+  <div id="splash" aria-hidden="false">
+    <div class="splash-inner" role="dialog" aria-modal="true" aria-label="تحميل تجربة PINK BULL ثلاثية الأبعاد">
+      <div class="splash-logo" id="splashLogo">PB</div>
+      <div class="splash-sub">تجربة ثلاثية الأبعاد سينمائية — جاري التحميل</div>
+      <div style="margin-top:12px;color:rgba(255,255,255,.7)">اضغط أي مفتاح أو انقر ليبدأ العرض</div>
+    </div>
+  </div>
+
+  <header>
+    <div class="nav" role="navigation" aria-label="التنقل الرئيسي">
+      <a class="logo" href="#home" id="homeLink"><div class="logo-box">PB</div>PINK<span style="color:var(--pink)">BULL</span></a>
+      <nav class="links" aria-label="روابط">
+        <a href="#home">الرئيسية</a>
+        <a href="#builder">اصنع خلطة</a>
+        <a href="#products">النكهات</a>
+      </nav>
+      <div style="display:flex;gap:10px;align-items:center">
+        <button class="btn ghost" id="muteBtn" aria-pressed="false" title="كتم الصوت">🔇</button>
+        <button class="cart" id="openCartBtn" aria-haspopup="dialog" aria-expanded="false">السلة <span class="cart-number" id="cartCount">0</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-left">
+        <span class="badge">3D DRINK EXPERIENCE</span>
+        <h1>طاقة جديدة.<br><span class="gradient">خلطتك أنت.</span></h1>
+        <p class="hero-sub">اختر نكهة ريدبول، أضف 7UP، ثلج، نعناع أو ليمون — وشاهد المشروب يتحضر أمامك في مشهد ثلاثي الأبعاد احترافي وفخم.</p>
+        <div class="actions">
+          <button class="btn primary" id="goBuilder">اصنع خلطتك</button>
+          <a class="btn" href="#products">تصفح النكهات</a>
+        </div>
+        <div style="margin-top:16px; display:flex; gap:8px; align-items:center;">
+          <label class="small" style="color:var(--muted)">بحث:</label>
+          <input id="searchInput" type="search" placeholder="ابحث عن نكهة أو المنتج" style="padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.04);background:transparent;color:#fff" />
+        </div>
+      </div>
+
+      <div class="scene-card" aria-label="مشهد المنتج ثلاثي الأبعاد">
+        <canvas id="sceneCanvas" role="img" aria-label="مشهد ثلاثي الأبعاد لمشروب PINK BULL" tabindex="0"></canvas>
+        <div class="scene-ui">
+          <div class="scene-top">
+            <div class="pill">PINK BULL / 3D</div>
+            <div class="pill">اسحب للتدوير • قرّب لتعريض التفاصيل</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;align-items:stretch">
+            <div style="display:flex;gap:10px;align-items:center;justify-content:space-between;pointer-events:auto;padding:6px 0">
+              <div class="status" id="status">جاهز لتحضير خلطتك</div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <button class="replay" id="sloBtn" title="التحكم في السرعة">Slo-Mo</button>
+                <button class="replay" id="replayBtn" title="إعادة السكب">↻ أعد المزج</button>
+                <button class="replay" id="viewFocusBtn" title="عرض المنتج">عرض</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="builder" id="builder">
+      <div class="panel" aria-labelledby="builderTitle">
+        <h2 id="builderTitle">اصنع خلطتك</h2>
+        <p class="panel-sub">الاختيارات أدناه تؤثر مباشرة على المشهد الثلاثي الأبعاد — الكوب، العلبة، السائل، الفقاعات والثلج.</p>
+
+        <div style="margin-bottom:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="font-weight:800;color:#fff">اختيار النكهة</div>
+            <div style="color:var(--muted);font-size:13px" id="flavorHint">الأصلي</div>
+          </div>
+          <div class="option-row" id="flavorsRow" role="tablist" aria-label="نكهات ريدبول">
+            <!-- Buttons injected by script -->
+          </div>
+        </div>
+
+        <div style="margin-bottom:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="font-weight:800;color:#fff">الإضافات</div>
+            <div style="color:var(--muted);font-size:13px">اختر ما تريد</div>
+          </div>
+          <div class="option-row">
+            <button class="option active" id="sevenToggle" aria-pressed="true">🥤 7UP</button>
+            <button class="option active" id="iceToggle" aria-pressed="true">🧊 ثلج</button>
+            <div style="display:flex;align-items:center;gap:8px">
+              <label style="color:var(--muted);font-size:13px">كمية الثلج</label>
+              <input id="iceAmount" class="range" type="range" min="0" max="12" value="8" />
+            </div>
+            <button class="option" id="mintToggle" aria-pressed="false">🌿 نعناع</button>
+            <button class="option" id="lemonToggle" aria-pressed="false">🍋 ليمون</button>
+          </div>
+        </div>
+
+        <div style="margin-bottom:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="font-weight:800;color:#fff">المستوى</div>
+            <div style="color:var(--muted);font-size:13px" id="levelHint">متوسط</div>
+          </div>
+          <input id="mixLevel" type="range" min="0" max="100" value="60" class="range"/>
+        </div>
+
+        <div class="order">
+          <div>
+            <div class="order-name" id="orderName">بينك بُل الأصلي</div>
+            <div class="order-desc" id="orderDesc">ريدبول الأصلي + 7UP + ثلج</div>
+          </div>
+          <div class="order-right" style="display:flex;flex-direction:column;align-items:flex-start;gap:8px">
+            <div class="price" id="orderPrice">14 ر.س</div>
+            <div style="display:flex;gap:8px">
+              <button class="btn primary" id="addToCartBtn">أضف للسلة</button>
+              <button class="btn" id="see3DBtn">شاهد الخلطة 3D</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="font-weight:800;color:#fff">خيارات العرض</div>
+            <div style="display:flex;gap:8px">
+              <button class="toggle" id="resetView">إعادة العرض</button>
+              <button class="toggle" id="toggleShadows">ظلال</button>
+            </div>
+          </div>
+          <div style="margin-top:10px;color:var(--muted);font-size:13px">تحكم سريع في المشهد السينمائي.</div>
+        </div>
+
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="font-weight:800;color:#fff">المفضلة</div>
+            <div style="color:var(--muted)">حفظ آخر خلطة</div>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:8px">
+            <button class="btn" id="saveFavorite">أضف للمفضلة ❤</button>
+            <button class="btn" id="loadFavorite">استعادة الأخيرة</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="products" id="products" style="margin-top:18px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <h2 style="color:#fff;font-family:Rajdhani;margin:0">نكهات ريدبول</h2>
+          <p style="margin:0;color:var(--muted)">انقر على المنتج لفتح تجربة المنتج الثلاثية الأبعاد</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <select id="filterType" style="padding:8px;border-radius:10px;background:transparent;border:1px solid rgba(255,255,255,.04);color:#fff">
+            <option value="all">الكل</option>
+            <option value="zero">سكر فري</option>
+            <option value="mix">خلطات</option>
+          </select>
+          <select id="filterPrice" style="padding:8px;border-radius:10px;background:transparent;border:1px solid rgba(255,255,255,.04);color:#fff">
+            <option value="all">كل الأسعار</option>
+            <option value="low">أقل من 10</option>
+            <option value="high">10+</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid" id="productsGrid" style="margin-top:12px">
+        <!-- products injected by script -->
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <strong style="color:#fff;font-family:Rajdhani">PINK<span style="color:var(--pink)">BULL</span></strong>
+    <p style="max-width:700px;margin:auto;color:var(--muted)">تجربة متجر تجريبية ثلاثية الأبعاد. العلامات التجارية المذكورة مملوكة لأصحابها.</p>
+  </footer>
+
+  <!-- Cart Drawer -->
+  <aside class="cart-drawer" id="cartDrawer" role="dialog" aria-label="سلة المشتريات">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="font-weight:800;color:#fff">سلة المشتريات</div>
+      <div>
+        <button class="btn" id="closeCartBtn">إغلاق</button>
+      </div>
+    </div>
+    <div id="cartItems" style="overflow:auto;flex:1;padding:6px;display:flex;flex-direction:column;gap:8px"></div>
+    <div style="border-top:1px solid rgba(255,255,255,.03);padding-top:12px;display:flex;justify-content:space-between;align-items:center">
+      <div style="font-weight:800;color:#fff">الإجمالي</div>
+      <div style="font-weight:800;color:#fff" id="cartTotal">0 ر.س</div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn primary" id="checkoutBtn">الدفع</button>
+      <button class="btn" id="clearCartBtn">تفريغ السلة</button>
+    </div>
+  </aside>
+
+  <!-- Three.js via CDN modules -->
+  <script type="module">
+  import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+  import { OrbitControls } from "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js";
+
+  // -------------------------
+  // Basic app state and data
+  // -------------------------
+  const PRODUCTS = [
+    { id:'original', name:'ريدبول الأصلي', price:9, color:0x1767ff, type:'regular' },
+    { id:'sugarfree', name:'ريدبول سكر فري', price:9, color:0xbcc9d8, type:'zero' },
+    { id:'tropical', name:'تروبيكال', price:10, color:0xffa82e, type:'regular' },
+    { id:'watermelon', name:'واترميلون', price:10, color:0xff486e, type:'regular' },
+    { id:'blueberry', name:'بلوبيري', price:10, color:0x5362ff, type:'regular' },
+    { id:'apricot', name:'مشكل فواكه', price:11, color:0xff7a4d, type:'mix' }
+  ];
+
+  const DEFAULT = {
+    flavor: 'original',
+    hasSeven: true,
+    iceAmount: 8,
+    mint: false,
+    lemon: false,
+    mixLevel: 60,
+    quantity: 1
+  };
+
+  // localStorage keys
+  const LS_CART = 'pb_cart_v1';
+  const LS_LAST = 'pb_lastmix_v1';
+  const LS_FAV = 'pb_fav_v1';
+
+  // timeScale for slow motion
+  let timeScale = 1;
+  let sloMoActive = false;
+
+  // performance detection
+  const deviceHints = {
+    lowPower: navigator.deviceMemory && navigator.deviceMemory <= 2,
+    logicalCores: navigator.hardwareConcurrency || 4,
+    supportsWebGL: true
+  };
+
+  // -------------------------
+  // DOM refs
+  // -------------------------
+  const sceneCanvas = document.getElementById('sceneCanvas');
+  const statusEl = document.getElementById('status');
+  const cartCountEl = document.getElementById('cartCount');
+  const flavorsRow = document.getElementById('flavorsRow');
+  const flavorHint = document.getElementById('flavorHint');
+  const orderName = document.getElementById('orderName');
+  const orderDesc = document.getElementById('orderDesc');
+  const orderPrice = document.getElementById('orderPrice');
+  const iceAmountInput = document.getElementById('iceAmount');
+  const mixLevelInput = document.getElementById('mixLevel');
+  const sevenToggle = document.getElementById('sevenToggle');
+  const iceToggle = document.getElementById('iceToggle');
+  const mintToggle = document.getElementById('mintToggle');
+  const lemonToggle = document.getElementById('lemonToggle');
+  const sloBtn = document.getElementById('sloBtn');
+  const replayBtn = document.getElementById('replayBtn');
+  const addToCartBtn = document.getElementById('addToCartBtn');
+  const saveFavoriteBtn = document.getElementById('saveFavorite');
+  const loadFavoriteBtn = document.getElementById('loadFavorite');
+  const searchInput = document.getElementById('searchInput');
+  const productsGrid = document.getElementById('productsGrid');
+  const cartDrawer = document.getElementById('cartDrawer');
+  const openCartBtn = document.getElementById('openCartBtn');
+  const closeCartBtn = document.getElementById('closeCartBtn');
+  const cartItemsEl = document.getElementById('cartItems');
+  const cartTotalEl = document.getElementById('cartTotal');
+  const clearCartBtn = document.getElementById('clearCartBtn');
+  const saveFavBtn = document.getElementById('saveFavorite');
+  const loadFavBtn = document.getElementById('loadFavorite');
+
+  // -------------------------
+  // App mutable state
+  // -------------------------
+  let state = JSON.parse(localStorage.getItem(LS_LAST)) || { ...DEFAULT };
+  let cart = JSON.parse(localStorage.getItem(LS_CART)) || [];
+  let favorites = JSON.parse(localStorage.getItem(LS_FAV)) || [];
+
+  // -------------------------
+  // THREE.JS SCENE SETUP
+  // -------------------------
+  const renderer = new THREE.WebGLRenderer({ canvas: sceneCanvas, antialias:true, alpha:true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.2;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x061022);
+
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+  camera.position.set(4.5, 2.9, 7.5);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.enablePan = false;
+  controls.minDistance = 4;
+  controls.maxDistance = 12;
+  controls.maxPolarAngle = Math.PI * 0.74;
+
+  // resize handling
+  function onResize(){
+    const w = sceneCanvas.clientWidth || sceneCanvas.parentElement.clientWidth;
+    const h = Math.max(360, sceneCanvas.clientHeight || 560);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+  }
+  window.addEventListener('resize', onResize);
+
+  // environment (procedural) using hemisphere + subtle ambient
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x081224, 0.9);
+  scene.add(hemi);
+  const dir = new THREE.DirectionalLight(0xffffff, 2.0);
+  dir.position.set(2, 8, 2);
+  dir.castShadow = true;
+  dir.shadow.camera.near = 0.5;
+  dir.shadow.camera.far = 30;
+  dir.shadow.mapSize.set(2048, 2048);
+  scene.add(dir);
+
+  // cinematic rim lights
+  const rimBlue = new THREE.PointLight(0x2f80ff, 8, 12);
+  rimBlue.position.set(-4,3,2);
+  scene.add(rimBlue);
+  const rimPink = new THREE.PointLight(0xff3e9a, 6, 10);
+  rimPink.position.set(3.6,2.5,2);
+  scene.add(rimPink);
+
+  // floor
+  const floor = new THREE.Mesh(
+    new THREE.CircleGeometry(7, 64),
+    new THREE.MeshStandardMaterial({ color:0x07101a, roughness:0.8, metalness:0.05 })
+  );
+  floor.rotation.x = -Math.PI/2;
+  floor.position.y = -1.65;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  // groups for clean structure
+  const worldGroup = new THREE.Group();
+  scene.add(worldGroup);
+
+  const glassGroup = new THREE.Group(); worldGroup.add(glassGroup);
+  const canGroup = new THREE.Group(); worldGroup.add(canGroup);
+  const particlesGroup = new THREE.Group(); worldGroup.add(particlesGroup);
+
+  // resource cleanup helper
+  function disposeMesh(mesh){
+    if(!mesh) return;
+    if(mesh.geometry) mesh.geometry.dispose();
+    if(mesh.material){
+      if(Array.isArray(mesh.material)){
+        mesh.material.forEach(m=>{
+          if(m.map) m.map.dispose();
+          m.dispose();
+        });
+      } else {
+        if(mesh.material.map) mesh.material.map.dispose();
+        mesh.material.dispose();
+      }
+    }
+  }
+  function clearGroup(group){
+    if(!group) return;
+    while(group.children.length){
+      const ch = group.children.pop();
+      if(ch.geometry || ch.material) disposeMesh(ch);
+      if(ch.texture) ch.texture?.dispose?.();
+      if(ch.dispose) try{ ch.dispose(); }catch(e){}
+    }
+  }
+
+  // -------------------------
+  // Create Glass (realistic)
+  // -------------------------
+  let glassMesh, glassRim;
+  function createGlass(){
+    // cleanup
+    if(glassMesh) { clearGroup(glassGroup); glassMesh = null; glassRim = null; }
+
+    // approximate glass with lathe geometry for elegant profile
+    const points = [];
+    points.push(new THREE.Vector2(0.9, 1.65));
+    points.push(new THREE.Vector2(0.9, 1.35));
+    points.push(new THREE.Vector2(0.78, -1.05));
+    points.push(new THREE.Vector2(0.1, -1.35));
+    points.push(new THREE.Vector2(0.0, -1.45));
+    const latheGeo = new THREE.LatheGeometry(points, deviceHints.lowPower ? 28 : 64);
+    latheGeo.rotateX(Math.PI);
+
+    // inner cavity: create a slightly smaller lathe and subtract via negative scaling and Matcap-like trick is complex.
+    // We'll create two shells: outer and inner to create thickness illusion.
+    const outerMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      metalness: 0,
+      roughness: 0.02,
+      transmission: 0.85,
+      transparent: true,
+      opacity: 0.96,
+      thickness: 0.6,
+      envMapIntensity: 1.2,
+      clearcoat: 0.2,
+      ior: 1.45,
+      side: THREE.DoubleSide
+    });
+
+    glassMesh = new THREE.Mesh(latheGeo, outerMat);
+    glassMesh.scale.set(0.82,0.82,0.82);
+    glassMesh.position.y = -0.1;
+    glassMesh.castShadow = true;
+    glassMesh.receiveShadow = true;
+    glassGroup.add(glassMesh);
+
+    // rim: torus
+    const rimGeo = new THREE.TorusGeometry(0.9, 0.04, 16, 64);
+    const rimMat = new THREE.MeshPhysicalMaterial({
+      color:0xffffff, metalness:0.1, roughness:0.02, transmission:0.8, transparent:true, opacity:0.9
+    });
+    glassRim = new THREE.Mesh(rimGeo, rimMat);
+    glassRim.rotation.x = Math.PI/2;
+    glassRim.position.y = 1.48;
+    glassRim.castShadow = true;
+    glassGroup.add(glassRim);
+
+    // condensation layer (particles on glass rim)
+    const condensationGeom = new THREE.SphereGeometry(0.01, 6, 6);
+    for(let i=0;i<20;i++){
+      const drop = new THREE.Mesh(condensationGeom, new THREE.MeshBasicMaterial({ color:0xdff3ff, transparent:true, opacity:0.25 }));
+      const ang = Math.random()*Math.PI*2;
+      const r = 0.92 + Math.random()*0.06;
+      drop.position.set(Math.cos(ang)*r, 0.95 + Math.random()*0.8, Math.sin(ang)*0.05);
+      drop.scale.setScalar(0.5 + Math.random()*0.9);
+      drop.rotation.set(Math.random(), Math.random(), Math.random());
+      glassGroup.add(drop);
+    }
+  }
+  createGlass();
+
+  // -------------------------
+  // Create Liquid
+  // -------------------------
+  let liquidMesh;
+  function createLiquid(){
+    if(liquidMesh){ disposeMesh(liquidMesh); liquidMesh = null; }
+    const seg = deviceHints.lowPower ? 16 : 48;
+    const geometry = new THREE.CylinderGeometry(0.71, 0.56, 2.15, seg, 1, true);
+    const mat = new THREE.MeshPhysicalMaterial({
+      color: PRODUCTS.find(p=>p.id===state.flavor).color || 0x1767ff,
+      metalness: 0.02,
+      roughness: 0.08,
+      transmission: 0.3,
+      transparent:true,
+      opacity:0.95,
+      thickness:0.4,
+      envMapIntensity:0.8,
+      clearcoat:0.1
+    });
+    liquidMesh = new THREE.Mesh(geometry, mat);
+    liquidMesh.position.y = -0.42;
+    liquidMesh.scale.y = 0.04 + (state.mixLevel/100)*0.9; // initial level
+    liquidMesh.castShadow = false;
+    liquidMesh.receiveShadow = false;
+    glassGroup.add(liquidMesh);
+  }
+  createLiquid();
+
+  // -------------------------
+  // Ice cubes
+  // -------------------------
+  let iceCubes = [];
+  function createIce(amount = state.iceAmount){
+    // remove previous
+    iceCubes.forEach(i => {
+      disposeMesh(i);
+      glassGroup.remove(i);
+    });
+    iceCubes = [];
+    const count = Math.max(0, Math.min(12, amount));
+    const baseGeom = new THREE.BoxGeometry(1,1,1);
+    for(let i=0;i<count;i++){
+      const size = 0.22 + Math.random()*0.28;
+      const geo = new THREE.BoxGeometry(size, size, size);
+      const mat = new THREE.MeshPhysicalMaterial({
+        color: 0xdaf5ff,
+        transparent:true,
+        opacity:0.72,
+        transmission:0.7,
+        roughness:0.04,
+        metalness:0.02,
+        thickness:0.35
+      });
+      const cube = new THREE.Mesh(geo, mat);
+      cube.position.set((Math.random()-0.5)*1.1, -0.9 + Math.random()*1.6, (Math.random()-0.5)*0.45);
+      cube.rotation.set(Math.random(), Math.random(), Math.random());
+      cube.userData.vx = (Math.random()-0.5)*0.002;
+      cube.userData.vy = (Math.random()-0.5)*0.002;
+      cube.userData.vz = (Math.random()-0.5)*0.002;
+      cube.userData.rx = (Math.random()-0.5)*0.01;
+      cube.userData.ry = (Math.random()-0.5)*0.01;
+      cube.castShadow = true;
+      cube.receiveShadow = false;
+      glassGroup.add(cube);
+      iceCubes.push(cube);
+    }
+  }
+  createIce(state.iceAmount);
+
+  // -------------------------
+  // Bubbles and particles
+  // -------------------------
+  let bubbles = [];
+  function createBubbles(){
+    clearGroup(particlesGroup);
+    bubbles = [];
+    const bubbleGeo = new THREE.SphereGeometry(0.02, 8, 8);
+    for(let i=0;i<80;i++){
+      const mat = new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity: 0.45 });
+      const b = new THREE.Mesh(bubbleGeo, mat);
+      b.position.set((Math.random()-0.5)*0.85, -1.05 + Math.random()*2.1, (Math.random()-0.5)*0.4);
+      b.userData.speed = 0.0006 + Math.random()*0.004;
+      particlesGroup.add(b);
+      bubbles.push(b);
+    }
+  }
+  createBubbles();
+
+  // -------------------------
+  // Cans (red bull & 7UP)
+  // -------------------------
+  let redCan, sevenCan, canLabelTextures = {};
+  function createCan(type='redbull'){
+    const group = new THREE.Group();
+    const isSeven = (type==='seven' || type==='7up' || type==='7UP');
+    const seg = deviceHints.lowPower ? 28 : 48;
+    const bodyColor = isSeven ? 0x1a8d4e : 0x1450c7;
+    const bodyMat = new THREE.MeshPhysicalMaterial({ color: bodyColor, metalness:0.9, roughness:0.18, reflectivity:0.8 });
+    const bodyGeo = new THREE.CylinderGeometry(0.53,0.53,2.5,seg);
+    const body = new THREE.Mesh(bodyGeo, bodyMat);
+    body.castShadow = true;
+    body.receiveShadow = true;
+    group.add(body);
+
+    const topMat = new THREE.MeshPhysicalMaterial({ color:0xdfe5ed, metalness:0.9, roughness:0.12 });
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.51,0.51,0.08,seg), topMat);
+    top.position.y = 1.29; group.add(top);
+    const bottom = new THREE.Mesh(new THREE.CylinderGeometry(0.51,0.51,0.07,seg), topMat);
+    bottom.position.y = -1.29; group.add(bottom);
+
+    // label via canvas texture
+    const labelCanvas = document.createElement('canvas');
+    labelCanvas.width = 512; labelCanvas.height = 256;
+    const ctx = labelCanvas.getContext('2d');
+    ctx.fillStyle = isSeven ? '#15953c' : '#1450c7';
+    ctx.fillRect(0,0,512,256);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 60px Rajdhani, Arial';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(isSeven ? '7UP' : 'RED BULL', 256, 128);
+    const texture = new THREE.CanvasTexture(labelCanvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    canLabelTextures[type] = texture;
+    const label = new THREE.Mesh(new THREE.CylinderGeometry(0.535,0.535,1.75,seg,1,true), new THREE.MeshStandardMaterial({ map: texture, roughness:0.3, metalness:0.35 }));
+    group.add(label);
+
+    return group;
+  }
+
+  redCan = createCan('redbull');
+  redCan.scale.set(0.62,0.62,0.62);
+  redCan.position.set(-2.9, 3.25, 0.1);
+  redCan.rotation.z = -0.55;
+  scene.add(redCan);
+
+  sevenCan = createCan('seven');
+  sevenCan.scale.set(0.55,0.55,0.55);
+  sevenCan.position.set(2.8, 3, 0.1);
+  sevenCan.rotation.z = 0.35;
+  scene.add(sevenCan);
+
+  // shadow receivers for cans
+  redCan.traverse(c=>{ if(c.isMesh){ c.castShadow=true; c.receiveShadow=true; }});
+  sevenCan.traverse(c=>{ if(c.isMesh){ c.castShadow=true; c.receiveShadow=true; }});
+
+  // -------------------------
+  // Pour stream (visually)
+  // -------------------------
+  let streamMesh;
+  function createStream(){
+    if(streamMesh) { disposeMesh(streamMesh); streamMesh = null; }
+    const geo = new THREE.CylinderGeometry(0.12, 0.16, 3, deviceHints.lowPower ? 10 : 28, 1, true);
+    const mat = new THREE.MeshPhysicalMaterial({ color: PRODUCTS.find(p=>p.id===state.flavor).color, transparent:true, opacity:0.82, roughness:0.05, transmission:0.25, thickness:0.15 });
+    streamMesh = new THREE.Mesh(geo, mat);
+    streamMesh.position.set(-0.55, 1.7, 0.05);
+    streamMesh.scale.y = 0.0001;
+    streamMesh.castShadow = false;
+    scene.add(streamMesh);
+  }
+  createStream();
+
+  // -------------------------
+  // Animation / Timeline
+  // -------------------------
+  let pouring = false;
+  let pourStart = 0;
+  let pourDurationBase = 5200; // ms
+  function startPour(){
+    pouring = true;
+    pourStart = performance.now();
+    // reset can positions
+    redCan.position.set(-2.9, 3.25, 0.1);
+    redCan.rotation.z = -0.55;
+    sevenCan.position.set(2.8, 3, 0.1);
+    sevenCan.rotation.z = 0.35;
+    statusEl.textContent = state.hasSeven ? 'جاري تحضير 7UP + RED BULL...' : 'جاري صب ريدبول...';
+    // play pour sound
+    playPourSound();
+  }
+
+  function easeInOutCubic(t){ return t<0.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2,3)/2; }
+
+  function updateLiquidColor(){
+    if(liquidMesh && liquidMesh.material){
+      liquidMesh.material.color.setHex(PRODUCTS.find(p=>p.id===state.flavor).color);
+    }
+    if(streamMesh && streamMesh.material){
+      streamMesh.material.color.setHex(PRODUCTS.find(p=>p.id===state.flavor).color);
+    }
+    // update can labels colors (regenerate small canvas)
+    ['redbull','seven'].forEach(type=>{
+      const texture = canLabelTextures[type];
+      if(texture && texture.image && texture.image.getContext){
+        // no-op: label already set; more complex label changes could be implemented
+      }
+    });
+  }
+
+  // simple "physics" tick: ice bobbing and bubbles rising
+  function physicsTick(dt){
+    // ice
+    iceCubes.forEach(c=>{
+      c.rotation.x += c.userData.rx * dt * 60;
+      c.rotation.y += c.userData.ry * dt * 60;
+      c.position.x += c.userData.vx * dt * 60;
+      c.position.z += c.userData.vz * dt * 60;
+      // gentle bob
+      c.position.y += Math.sin(performance.now()*0.001 + c.id) * 0.0006;
+    });
+    // bubbles
+    bubbles.forEach(b=>{
+      b.position.y += b.userData.speed * dt * 120;
+      if(b.position.y > 1.2) b.position.y = -1.15;
+    });
+    // condensation: tiny pulses
+    if(glassGroup) glassGroup.children.forEach(ch=>{
+      if(ch.material && ch.material.opacity && ch.material.opacity < 0.4){
+        ch.material.opacity = 0.12 + Math.abs(Math.sin(performance.now()*0.0008))*0.2;
+      }
+    });
+  }
+
+  // pour animation update
+  function updatePour(now){
+    if(!pouring) return;
+    const elapsed = (now - pourStart) * timeScale;
+    const D = pourDurationBase;
+    const t = Math.min(elapsed / (D), 1);
+    // seven pours first slightly
+    if(state.hasSeven){
+      const sevenT = Math.min(t / 0.35, 1);
+      sevenCan.position.y = 3 - sevenT * 2.6;
+      sevenCan.rotation.z = 0.35 - sevenT * 0.8;
+    }
+    // red bull
+    const redT = Math.max(0, Math.min((t - 0.2) / 0.4, 1));
+    redCan.position.x = -2.9 + redT * 2.15;
+    redCan.position.y = 3.25 + Math.sin(redT * Math.PI) * 0.4;
+    redCan.rotation.z = -0.55 + redT * 1.9;
+
+    // stream grows
+    const streamT = Math.max(0, Math.min((t - 0.35) / 0.25, 1));
+    if(streamMesh) streamMesh.scale.y = streamT;
+
+    // liquid fill
+    const fillT = Math.max(0, Math.min((t - 0.3) / 0.6, 1));
+    if(liquidMesh){
+      const base = 0.04 + (state.mixLevel/100)*0.9;
+      liquidMesh.scale.y = base * (0.45 + fillT * 0.8);
+    }
+
+    if(t >= 1){
+      pouring = false;
+      // reset stream
+      if(streamMesh) streamMesh.scale.y = 0;
+      statusEl.textContent = 'تم تحضير خلطتك ✨';
+    }
+  }
+
+  // -------------------------
+  // Audio (procedural)
+  // -------------------------
+  let audioCtx, masterGain, pourOsc;
+  let audioMuted = true;
+  function ensureAudio(){
+    if(audioCtx) return;
+    try{
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = audioCtx.createGain(); masterGain.gain.setValueAtTime(0.12, audioCtx.currentTime); masterGain.connect(audioCtx.destination);
+    }catch(e){ audioCtx = null; }
+  }
+  function playPourSound(){
+    if(audioMuted) return;
+    ensureAudio();
+    if(!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(220, now);
+    g.gain.setValueAtTime(0.08, now);
+    o.connect(g); g.connect(masterGain);
+    o.frequency.exponentialRampToValueAtTime(280, now + 0.6 * timeScale);
+    g.gain.exponentialRampToValueAtTime(0.01, now + 0.8 * timeScale);
+    o.start(now); o.stop(now + 0.9 * timeScale);
+  }
+  function playIceClink(){
+    if(audioMuted) return;
+    ensureAudio();
+    if(!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const o = audioCtx.createOscillator();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(420, now);
+    o.frequency.exponentialRampToValueAtTime(820, now + 0.18);
+    const g = audioCtx.createGain(); g.gain.setValueAtTime(0.06, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+    o.connect(g); g.connect(masterGain);
+    o.start(now); o.stop(now + 0.3);
+  }
+
+  // -------------------------
+  // Render loop
+  // -------------------------
+  let last = performance.now();
+  function animate(now){
+    now = now || performance.now();
+    const dt = Math.min(50, now - last) / 1000;
+    last = now;
+    // physics tick scaled by timeScale
+    physicsTick(dt * (1 / (1 / timeScale)));
+
+    if(pouring) updatePour(now);
+
+    // gentle floating when idle
+    if(!pouring){
+      const f = Math.sin(now * 0.0012) * 0.055;
+      redCan.position.y = 3.25 + f;
+      sevenCan.position.y = 3 + Math.sin(now * 0.0014 + 2) * 0.055;
+    }
+
+    controls.update();
+    renderer.render(scene, camera);
+    requestAnimationFrame(animate);
+  }
+
+  // -------------------------
+  // UI wiring and state sync
+  // -------------------------
+  function renderFlavorButtons(){
+    flavorsRow.innerHTML = '';
+    PRODUCTS.forEach(p=>{
+      const btn = document.createElement('button');
+      btn.className = 'option' + (p.id === state.flavor ? ' active' : '');
+      btn.textContent = p.name;
+      btn.setAttribute('data-id', p.id);
+      btn.onclick = ()=>{ selectFlavor(p.id, btn); };
+      btn.setAttribute('role','tab');
+      flavorsRow.appendChild(btn);
+    });
+  }
+
+  function selectFlavor(id, btnEl){
+    state.flavor = id;
+    document.querySelectorAll('#flavorsRow .option').forEach(b=>b.classList.remove('active'));
+    btnEl.classList.add('active');
+    flavorHint.textContent = PRODUCTS.find(p=>p.id===id).name;
+    updateDrinkFromState();
+    saveLastMix();
+  }
+
+  function toggleOption(id, btn){
+    if(id==='seven'){ state.hasSeven = !state.hasSeven; btn.classList.toggle('active', state.hasSeven); btn.setAttribute('aria-pressed', state.hasSeven); }
+    if(id==='ice'){ state.ice = !state.ice; /*left for backward*/ }
+    if(id==='mint'){ state.mint = !state.mint; btn.classList.toggle('active', state.mint); btn.setAttribute('aria-pressed', state.mint); }
+    if(id==='lemon'){ state.lemon = !state.lemon; btn.classList.toggle('active', state.lemon); btn.setAttribute('aria-pressed', state.lemon); }
+    updateDrinkFromState();
+    saveLastMix();
+  }
+
+  function updateDrinkFromState(){
+    // update flavor hint and order text
+    const flavorObj = PRODUCTS.find(p=>p.id===state.flavor) || PRODUCTS[0];
+    orderName.textContent = (state.hasSeven ? 'بينك بُل ' : 'ريدبول ') + flavorObj.name;
+    const parts = [flavorObj.name];
+    if(state.hasSeven) parts.push('7UP');
+    if(Number(iceAmountInput.value) > 0) parts.push('ثلج');
+    if(state.mint) parts.push('نعناع');
+    if(state.lemon) parts.push('ليمون');
+    orderDesc.textContent = parts.join(' + ');
+    // calculate price
+    let price = flavorObj.price;
+    if(state.hasSeven) price += 5;
+    if(state.mint) price += 1;
+    if(state.lemon) price += 1;
+    orderPrice.textContent = price + ' ر.س';
+    // reflect in 3D
+    updateLiquidColor();
+    // adjust ice amount
+    createIce(Number(iceAmountInput.value));
+    createBubbles();
+    createStream();
+  }
+
+  // event hookup
+  renderFlavorButtons();
+  sevenToggle.onclick = ()=>{ state.hasSeven = !state.hasSeven; sevenToggle.classList.toggle('active', state.hasSeven); sevenToggle.setAttribute('aria-pressed', state.hasSeven); updateDrinkFromState(); saveLastMix(); };
+  iceToggle.onclick = ()=>{ state.ice = !state.ice; iceToggle.classList.toggle('active', state.ice); iceToggle.setAttribute('aria-pressed', state.ice); updateDrinkFromState(); saveLastMix(); };
+  mintToggle.onclick = ()=>{ state.mint = !state.mint; mintToggle.classList.toggle('active', state.mint); mintToggle.setAttribute('aria-pressed', state.mint); updateDrinkFromState(); saveLastMix(); };
+  lemonToggle.onclick = ()=>{ state.lemon = !state.lemon; lemonToggle.classList.toggle('active', state.lemon); lemonToggle.setAttribute('aria-pressed', state.lemon); updateDrinkFromState(); saveLastMix(); };
+
+  iceAmountInput.oninput = (e)=>{
+    state.iceAmount = Number(e.target.value);
+    createIce(state.iceAmount);
+    saveLastMix();
+  };
+  mixLevelInput.oninput = (e)=>{ state.mixLevel = Number(e.target.value); document.getElementById('levelHint').textContent = state.mixLevel < 35 ? 'خفيف' : (state.mixLevel < 75 ? 'متوسط' : 'قوي'); updateDrinkFromState(); saveLastMix(); };
+
+  sloBtn.onclick = ()=>{
+    sloMoActive = !sloMoActive;
+    if(sloMoActive){ timeScale = 0.22; sloBtn.textContent = 'Slo-Mo ✓'; sloBtn.style.boxShadow='0 10px 40px rgba(0,0,0,.6)'; } else { timeScale = 1; sloBtn.textContent = 'Slo-Mo'; sloBtn.style.boxShadow=''; }
+  };
+
+  replayBtn.onclick = ()=>{ startPour(); };
+
+  document.getElementById('goBuilder').onclick = ()=>{ document.getElementById('builder').scrollIntoView({behavior:'smooth'}); controls.target.set(0,0.2,0); };
+
+  // product grid rendering and interactions
+  function renderProducts(filter = ''){
+    productsGrid.innerHTML = '';
+    const q = (searchInput.value || '').trim().toLowerCase();
+    const fType = document.getElementById('filterType').value;
+    const fPrice = document.getElementById('filterPrice').value;
+    PRODUCTS.forEach(p=>{
+      if(q && !(p.name.toLowerCase().includes(q) || p.id.includes(q))) return;
+      if(fType === 'zero' && p.type !== 'zero') return;
+      if(fType === 'mix' && p.type !== 'mix') return;
+      if(fPrice === 'low' && p.price >= 10) return;
+      if(fPrice === 'high' && p.price < 10) return;
+      const card = document.createElement('div');
+      card.className = 'product';
+      card.innerHTML = `<div class="product-can" style="background:linear-gradient(100deg,#071332,#${p.color.toString(16)} 48%,#0a1736)">${p.id.toUpperCase()}</div>
+                        <h3>${p.name}</h3><p>سعر: ${p.price} ر.س</p>`;
+      card.onclick = ()=>{
+        // open product experience: set flavor and focus view
+        selectFlavor(p.id, (()=>{ const btn = [...document.querySelectorAll('#flavorsRow .option')].find(b=>b.dataset.id===p.id); return btn || document.querySelector('#flavorsRow .option'); })());
+        focusOnProduct();
+      };
+      productsGrid.appendChild(card);
+    });
+  }
+  searchInput.oninput = ()=>renderProducts();
+  document.getElementById('filterType').onchange = ()=>renderProducts();
+  document.getElementById('filterPrice').onchange = ()=>renderProducts();
+  renderProducts();
+
+  // -------------------------
+  // Cart management
+  // -------------------------
+  function saveCart(){ localStorage.setItem(LS_CART, JSON.stringify(cart)); updateCartUI(); }
+  function saveLastMix(){ localStorage.setItem(LS_LAST, JSON.stringify(state)); }
+  function saveFavorites(){ localStorage.setItem(LS_FAV, JSON.stringify(favorites)); }
+
+  function updateCartUI(){
+    cartCountEl.textContent = cart.reduce((s,i)=>s+i.qty,0);
+    cartItemsEl.innerHTML = '';
+    let total = 0;
+    cart.forEach((it,idx)=>{
+      const itemEl = document.createElement('div');
+      itemEl.className = 'cart-item';
+      const p = PRODUCTS.find(pp=>pp.id===it.flavor) || PRODUCTS[0];
+      const subtotal = (p.price + (it.hasSeven?5:0) + (it.mint?1:0) + (it.lemon?1:0)) * it.qty;
+      total += subtotal;
+      itemEl.innerHTML = `<div style="width:56px;height:100%;display:flex;align-items:center;justify-content:center"><div style="width:48px;height:88px;background:linear-gradient(100deg,#071332,#${p.color.toString(16)});border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:800">${p.id.toUpperCase()}</div></div>
+          <div style="flex:1;text-align:right">
+            <div style="font-weight:800;color:#fff">${p.name}</div>
+            <div style="color:var(--muted);font-size:13px">${it.hasSeven? '7UP + ': ''}${it.iceAmount} ثلج • ${it.mint? 'نعناع':''} ${it.lemon? '+ ليمون':''}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;align-items:center">
+            <div class="qty">
+              <button class="btn" data-idx="${idx}" onclick="(function(){})()">-</button>
+              <div style="min-width:22px;text-align:center">${it.qty}</div>
+              <button class="btn" data-idx="${idx}" onclick="(function(){})()">+</button>
+            </div>
+            <div style="font-weight:800">${subtotal} ر.س</div>
+          </div>`;
+      // wire +/- buttons
+      const dec = itemEl.querySelectorAll('.qty .btn')[0];
+      const inc = itemEl.querySelectorAll('.qty .btn')[1];
+      dec.onclick = ()=>{ if(it.qty>1) it.qty--; else cart.splice(idx,1); saveCart(); };
+      inc.onclick = ()=>{ it.qty++; saveCart(); };
+      cartItemsEl.appendChild(itemEl);
+    });
+    cartTotalEl.textContent = total + ' ر.س';
+    cartCountEl.textContent = cart.reduce((s,i)=>s+i.qty,0);
+    localStorage.setItem(LS_CART, JSON.stringify(cart));
+  }
+
+  addToCartBtn.onclick = ()=>{
+    const item = {
+      flavor: state.flavor,
+      hasSeven: state.hasSeven,
+      iceAmount: state.iceAmount || Number(iceAmountInput.value),
+      mint: state.mint || false,
+      lemon: state.lemon || false,
+      mixLevel: state.mixLevel,
+      qty: 1
+    };
+    cart.push(item); saveCart();
+    statusEl.textContent = 'تمت إضافة خلطتك للسلة 🛒';
+  };
+
+  openCartBtn.onclick = ()=>{
+    cartDrawer.classList.add('open'); openCartBtn.setAttribute('aria-expanded','true');
+  };
+  closeCartBtn.onclick = ()=>{ cartDrawer.classList.remove('open'); openCartBtn.setAttribute('aria-expanded','false'); };
+  clearCartBtn.onclick = ()=>{ cart = []; saveCart(); };
+
+  // load data initially
+  updateCartUI();
+
+  // -------------------------
+  // Favorites
+  // -------------------------
+  saveFavBtn.onclick = ()=>{
+    favorites.push({ ...state, savedAt:Date.now() });
+    saveFavorites();
+    statusEl.textContent = 'حُفظت المفضلة ❤';
+  };
+  loadFavBtn.onclick = ()=>{
+    if(favorites.length===0){ statusEl.textContent = 'لا توجد مفضلات محفوظة'; return; }
+    const last = favorites[favorites.length-1];
+    state = { ...state, ...last };
+    // update UI to reflect
+    renderFlavorButtons();
+    updateDrinkFromState();
+    statusEl.textContent = 'تم استرجاع آخر مفضلة';
+  };
+
+  // -------------------------
+  // Focus / cinematic transitions
+  // -------------------------
+  function focusOnProduct(){
+    // cinematic camera move to cup
+    gsapSafeCameraTo({ x:0.8, y:1.2, z:3.2, target:{x:0,y:0.2,z:0} }, 1000);
+    startPour();
+  }
+
+  // fallback minimal tween if GSAP not available (we write a small safe tween)
+  function gsapSafeCameraTo(dest, duration=900){
+    // simple lerp
+    const startPos = camera.position.clone();
+    const startTarget = controls.target.clone();
+    const t0 = performance.now();
+    const d = Math.max(200, duration) * (timeScale || 1);
+    function tick(){
+      const now = performance.now();
+      const tt = Math.min(1, (now - t0) / d);
+      const eased = tt < 0.5 ? 2*tt*tt : -1 + (4 - 2*tt)*tt;
+      camera.position.lerpVectors(startPos, new THREE.Vector3(dest.x, dest.y, dest.z), eased);
+      controls.target.lerpVectors(startTarget, new THREE.Vector3(dest.target.x, dest.target.y, dest.target.z), eased);
+      if(tt < 1) requestAnimationFrame(tick);
+      else controls.update();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // view focus button
+  document.getElementById('viewFocusBtn').onclick = ()=>{ gsapSafeCameraTo({x:1.2,y:2.0,z:4.8,target:{x:0,y:0.2,z:0}}, 900); };
+
+  // -------------------------
+  // UI small things
+  // -------------------------
+  // mute button
+  const muteBtn = document.getElementById('muteBtn');
+  muteBtn.onclick = ()=>{
+    audioMuted = !audioMuted;
+    muteBtn.textContent = audioMuted ? '🔇' : '🔊';
+    muteBtn.setAttribute('aria-pressed', String(audioMuted));
+    if(!audioMuted) ensureAudio();
+  };
+
+  // toggles for shadows
+  document.getElementById('toggleShadows').onclick = function(){
+    renderer.shadowMap.enabled = !renderer.shadowMap.enabled;
+    this.classList.toggle('active', renderer.shadowMap.enabled);
+  };
+  document.getElementById('resetView').onclick = ()=>{ camera.position.set(4.5,2.9,7.5); controls.target.set(0,0.2,0); controls.update(); };
+
+  // -------------------------
+  // Splash screen and input unlocking
+  // -------------------------
+  const splash = document.getElementById('splash');
+  function hideSplash(){
+    if(!splash) return;
+    splash.style.opacity = '0';
+    splash.style.transform = 'scale(.98)';
+    setTimeout(()=>{ splash.style.display = 'none'; }, 900);
+    // initial resize and start
+    onResize();
+    animate();
+  }
+  // click/keypress to hide splash and resume audio on interaction
+  function userInteractOnce(){
+    document.removeEventListener('keydown', userInteractOnce);
+    document.removeEventListener('pointerdown', userInteractOnce);
+    hideSplash();
+    try{ if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); }catch(e){}
+  }
+  document.addEventListener('keydown', userInteractOnce);
+  document.addEventListener('pointerdown', userInteractOnce);
+
+  // immediate: hide splash after 5s if no interaction
+  setTimeout(()=>{ if(splash) hideSplash(); }, 5000);
+
+  // -------------------------
+  // Safety/fallbacks and performance tuning
+  // -------------------------
+  // detect inability to use WebGL context
+  try{
+    const testCtx = sceneCanvas.getContext('webgl2') || sceneCanvas.getContext('webgl');
+    if(!testCtx) { deviceHints.supportsWebGL = false; }
+  }catch(e){ deviceHints.supportsWebGL = false; }
+  if(!deviceHints.supportsWebGL){
+    // fallback: show static message
+    sceneCanvas.style.display = 'none';
+    const fallback = document.createElement('div');
+    fallback.style.padding = '40px';
+    fallback.style.textAlign = 'center';
+    fallback.innerHTML = '<h2 style="color:#fff">متصفحك لا يدعم WebGL</h2><p style="color:var(--muted)">لا يمكن عرض تجربة 3D. الرجاء استخدام متصفح حديث يدعم WebGL.</p>';
+    document.querySelector('.scene-card').appendChild(fallback);
+  }
+
+  // ensure assets cleaned on unload
+  window.addEventListener('unload', ()=>{
+    try{
+      clearGroup(worldGroup);
+      renderer.dispose();
+    }catch(e){}
+  });
+
+  // init state visuals
+  renderFlavorButtons();
+  updateDrinkFromState();
+  onResize();
+
+  // start idle animation immediately (splash will hide before heavy work)
+  requestAnimationFrame(animate);
+
+  // Expose some functions to global for onscreen handlers (minimal)
+  window.startPour = startPour;
+  window.addConfigured = ()=>{ addToCartBtn.click(); };
+  window.openCart = ()=>{ openCartBtn.click(); };
+  // save last on exit
+  window.addEventListener('beforeunload', ()=>{ saveLastMix(); });
+
+  // small safety: if user hasn't interacted with audio and tries pour, try ensureAudio on user gesture
+  document.body.addEventListener('click', ()=>{ ensureAudio(); }, { once:true });
+
+  </script>
+</body>
+</html>
